@@ -9,7 +9,7 @@ public record Movie(String title, Rating rating,
 
     public Movie {
         Objects.requireNonNull(title, "title");
-        Objects.requireNonNull(rating, "rating");
+        //Objects.requireNonNull(rating, "rating");
         Objects.requireNonNull(releaseDate, "releaseDate");
 
         if (title.isBlank()) {
@@ -17,6 +17,9 @@ public record Movie(String title, Rating rating,
         }
         if (releaseDate.getYear() < 1930) {
             throw new IllegalArgumentException("release year must be 1930 or later");
+        }
+        if (!ReleasePolicy.isAllowed(releaseDate, rating)) {
+            throw new IllegalArgumentException("movie release policy violated");
         }
         title = title.strip();
         description = description == null ? "" : description;
