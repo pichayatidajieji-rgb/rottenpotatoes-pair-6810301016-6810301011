@@ -10,13 +10,13 @@ public class StringCalculator {
         if (numbers.isEmpty()) {
             return 0;
         }
-        List<Integer> values = Arrays.stream(numbers.split(",|\n"))
+        List<Integer> values = Arrays.stream(numbers.split("[,\\n]"))
                 .map(Integer::parseInt)
-                .collect(Collectors.toList());
+                .toList();
 
         List<Integer> negatives = values.stream()
                 .filter(n -> n < 0)
-                .collect(Collectors.toList());
+                .toList();
 
         if (!negatives.isEmpty()) {
             String message = "negatives not allowed: " + negatives.stream()
