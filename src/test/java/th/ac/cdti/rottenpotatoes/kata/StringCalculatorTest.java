@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+/** Tests for StringCalculator covering delimiters, upper bound 1000, and negative rejection. */
 class StringCalculatorTest {
 
   @ParameterizedTest
