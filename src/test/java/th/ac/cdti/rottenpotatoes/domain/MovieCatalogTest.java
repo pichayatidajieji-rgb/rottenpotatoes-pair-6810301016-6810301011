@@ -55,7 +55,8 @@ class MovieCatalogTest {
             .hasMessage("duplicate title: ALADDIN");
 
     List<Movie> twiceAsFindByTitleSeesIt = List.of(
-            new Movie("\u0130nception", Rating.PG13, "", LocalDate.of(2010, 7, 16)), // dotted capital I
+            // dotted capital I
+            new Movie("İnception", Rating.PG13, "", LocalDate.of(2010, 7, 16)),
             new Movie("inception", Rating.PG13, "", LocalDate.of(2010, 7, 16)));
     assertThatThrownBy(() -> new MovieCatalog(twiceAsFindByTitleSeesIt))
             .isInstanceOf(IllegalArgumentException.class)
