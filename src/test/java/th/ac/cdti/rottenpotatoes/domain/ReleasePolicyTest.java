@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Black-box tests written from the Javadoc contract of ReleasePolicy, boundary values first. */
 class ReleasePolicyTest {
@@ -32,10 +34,10 @@ class ReleasePolicyTest {
   @Test
   void ratedMovieIsAlwaysAllowed() {
     assertThat(ReleasePolicy.isAllowed(MPAA_START, Rating.G))
-            .isTrue();
+        .isTrue();
 
     assertThat(ReleasePolicy.isAllowed(DAY_BEFORE, Rating.G))
-            .isTrue();
+        .isTrue();
   }
 
   @Test
@@ -44,8 +46,8 @@ class ReleasePolicyTest {
         .as("unrated movie released on %s", DAY_BEFORE)
         .isTrue();
     assertThat(ReleasePolicy.isAllowed(MPAA_START, null))
-            .as("unrated movie released on %s", MPAA_START)
-            .isFalse();
+        .as("unrated movie released on %s", MPAA_START)
+        .isFalse();
   }
 
   @Test
@@ -53,6 +55,17 @@ class ReleasePolicyTest {
     assertThatThrownBy(() -> ReleasePolicy.requiresRating(null))
         .isInstanceOf(NullPointerException.class);
     assertThatThrownBy(() -> ReleasePolicy.isAllowed(null, Rating.G))
-            .isInstanceOf(NullPointerException.class);
+        .isInstanceOf(NullPointerException.class);
+  }
+
+  /** The same boundary, one row per partition: the day before, the boundary day, well after. */
+  @ParameterizedTest(name = "released {0} -> rating required: {1}")
+  @CsvSource({
+      "1968-10-31, false",
+      "1968-11-01, true",
+      "1997-12-20, true"
+  })
+  void requiresRatingAtTheBoundary(LocalDate releaseDate, boolean expected) {
+    assertThat(ReleasePolicy.requiresRating(releaseDate)).isEqualTo(expected);
   }
 }
