@@ -21,6 +21,7 @@ public class MovieSteps {
   private final List<Movie> movies = new ArrayList<>();
   private List<String> shown;
 
+  /** Adds a movie with the given title, rating label, and release year to the catalog. */
   @Given("a movie {string} rated {string} released in {int} is in the catalog")
   public void addMovieToTheCatalog(String title, String label, int year) {
     movies.add(new Movie(title, Rating.fromLabel(label), "", LocalDate.of(year, 1, 1)));
@@ -30,27 +31,31 @@ public class MovieSteps {
   @When("I filter movies by rating {string}")
   public void filterMoviesByRating(String label) {
     shown = new MovieCatalog(movies).byRating(Rating.fromLabel(label)).stream()
-            .map(Movie::title)
-            .toList();
+        .map(Movie::title)
+        .toList();
   }
 
+  /** Orders movies newest first and stores their titles. */
   @When("I see movies newest first")
   public void seeMoviesNewestFirst() {
     shown = new MovieCatalog(movies).newestFirst(movies.size()).stream()
-            .map(Movie::title)
-            .toList();
+        .map(Movie::title)
+        .toList();
   }
 
+  /** Asserts that the shown movie titles contain the given title. */
   @Then("I should see {string}")
   public void shouldSee(String title) {
     assertThat(shown).contains(title);
   }
 
+  /** Asserts that the shown movie titles do not contain the given title. */
   @Then("I should not see {string}")
   public void shouldNotSee(String title) {
     assertThat(shown).doesNotContain(title);
   }
 
+  /** Asserts that no movies are shown. */
   @Then("I should see no movies")
   public void shouldSeeNoMovies() {
     assertThat(shown).isEmpty();
