@@ -4,10 +4,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
+/** Adds comma-, newline-, or custom-delimiter-separated integers while ignoring numbers > 1000. */
 public class StringCalculator {
 
   private static final int MAX_ALLOWED_NUMBER = 1000;
 
+  /** Adds numbers in the given input string. */
   public static int add(String numbers) {
     if (numbers.isEmpty()) {
       return 0;

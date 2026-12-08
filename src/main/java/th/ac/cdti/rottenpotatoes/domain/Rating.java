@@ -1,5 +1,6 @@
 package th.ac.cdti.rottenpotatoes.domain;
 
+/** Represents standard movie content ratings and their display labels. */
 public enum Rating {
   G("G"),
   PG("PG"),
@@ -13,10 +14,12 @@ public enum Rating {
     this.label = label;
   }
 
+  /** Returns the display label for this rating. */
   public String label() {
     return label;
   }
 
+  /** Parses a rating from its display label. */
   public static Rating fromLabel(String label) {
     for (Rating r : values()) {
       if (r.label.equals(label)) {
