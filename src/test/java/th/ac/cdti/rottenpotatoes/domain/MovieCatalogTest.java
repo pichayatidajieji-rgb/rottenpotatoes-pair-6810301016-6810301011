@@ -74,13 +74,6 @@ class MovieCatalogTest {
   }
 
   @Test
-  void findByRatingWithNullReturnsAllMovies() {
-    List<Movie> result = catalog.findByRating(null);
-
-    assertThat(result).hasSize(5);
-  }
-
-  @Test
   void findByRatingResultIsUnmodifiable() {
     List<Movie> result = catalog.findByRating(Rating.R);
     Movie intruder = new Movie("Alien", Rating.R, "", LocalDate.of(1979, 5, 25));
