@@ -66,7 +66,8 @@ class MoviesControllerTest {
                     .param("releaseYear", "1920"))
             .andExpect(status().isOk())
             .andExpect(view().name("movies/new"))
-            .andExpect(model().attributeHasFieldErrors("movieForm", "title", "rating", "releaseYear"));
+            .andExpect(model().attributeHasFieldErrors(
+                    "movieForm", "title", "rating", "releaseYear"));
 
     then(movies).should(never()).add(any());
   }
@@ -138,6 +139,10 @@ class MoviesControllerTest {
 
   @Test
   void validUpdateRedirectsToTheDetailPage() throws Exception {
+    StoredMovie updated = new StoredMovie(
+            1L, new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)));
+    given(movies.update(eq(1L), any())).willReturn(updated);
+
     mvc.perform(post("/movies/1")
                     .param("title", "Aladdin")
                     .param("rating", "G")

@@ -3,11 +3,15 @@ package th.ac.cdti.rottenpotatoes.domain;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/** Represents a movie with title, rating, description, and release date. */
+/**
+ * Represents a movie with title, rating, description, and release date.
+ */
 public record Movie(String title, Rating rating, String description, LocalDate releaseDate)
     implements Comparable<Movie> {
 
-  /** Validates and normalizes movie fields upon construction. */
+  /**
+   * Validates and normalizes movie fields upon construction.
+   */
   public Movie {
     Objects.requireNonNull(title, "title");
     //Objects.requireNonNull(rating, "rating");

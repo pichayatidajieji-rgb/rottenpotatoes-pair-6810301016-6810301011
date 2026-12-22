@@ -6,7 +6,9 @@ import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.persistence.MovieRepository;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 
-/** Use cases over the catalog. Controllers call this; it decides; the repository remembers. */
+/**
+ * Use cases over the catalog. Controllers call this; it decides; the repository remembers.
+ */
 @Service
 public class MovieService {
 
@@ -14,32 +16,42 @@ public class MovieService {
 
   public MovieService(MovieRepository movies) {
     // TODO 2.5 เก็บ repository ที่ได้รับไว้ในฟิลด์
-      this.movies = movies;
+    this.movies = movies;
   }
 
-  /** Every movie, in the order they were added. */
+  /**
+   * Every movie, in the order they were added.
+   */
   public List<StoredMovie> all() {
     return movies.findAll();
   }
 
-  /** The movie with this id, or {@link MovieNotFoundException}. */
+  /**
+   * The movie with this id, or {@link MovieNotFoundException}.
+   */
   public StoredMovie get(long id) {
     // TODO 2.6 คืนภาพยนตร์ของ id นี้ หรือ throw MovieNotFoundException
-      return movies.findById(id)
-              .orElseThrow(() -> new MovieNotFoundException(id));
+    return movies.findById(id)
+        .orElseThrow(() -> new MovieNotFoundException(id));
   }
 
-  /** Adds a movie and returns it with its new id. */
+  /**
+   * Adds a movie and returns it with its new id.
+   */
   public StoredMovie add(Movie movie) {
     return movies.save(movie);
   }
 
-  /** Replaces the movie with this id, or {@link MovieNotFoundException}. */
+  /**
+   * Replaces the movie with this id, or {@link MovieNotFoundException}.
+   */
   public StoredMovie update(long id, Movie movie) {
     return movies.update(id, movie).orElseThrow(() -> new MovieNotFoundException(id));
   }
 
-  /** Removes the movie with this id, or {@link MovieNotFoundException}. */
+  /**
+   * Removes the movie with this id, or {@link MovieNotFoundException}.
+   */
   public void delete(long id) {
     if (!movies.deleteById(id)) {
       throw new MovieNotFoundException(id);

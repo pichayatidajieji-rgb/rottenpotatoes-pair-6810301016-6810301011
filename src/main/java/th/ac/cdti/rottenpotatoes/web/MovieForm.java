@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
+import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 
 /**
  * What the HTML form carries, validated at the boundary with Bean Validation. The domain
@@ -29,7 +30,9 @@ public class MovieForm {
   @Min(1930)
   private Integer releaseYear;
 
-  /** Builds the domain record; call only after validation passed. */
+  /**
+   * Builds the domain record; call only after validation passed.
+   */
   public Movie toMovie() {
     return new Movie(title, rating, description, LocalDate.of(releaseYear, 1, 1));
   }
@@ -64,5 +67,17 @@ public class MovieForm {
 
   public void setReleaseYear(Integer releaseYear) {
     this.releaseYear = releaseYear;
+  }
+
+  /**
+   * Fills the form from a stored movie, for the edit page.
+   */
+  public static MovieForm from(StoredMovie stored) {
+    MovieForm form = new MovieForm();
+    form.setTitle(stored.movie().title());
+    form.setRating(stored.movie().rating());
+    form.setDescription(stored.movie().description());
+    form.setReleaseYear(stored.movie().releaseDate().getYear());
+    return form;
   }
 }
