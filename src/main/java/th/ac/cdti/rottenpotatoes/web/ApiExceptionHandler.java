@@ -11,13 +11,13 @@ import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 @RestControllerAdvice
 class ApiExceptionHandler {
 
-    @ExceptionHandler(MovieNotFoundException.class)
-    ResponseEntity<ProblemDetail> handleNotFound(MovieNotFoundException ex) {
-        ProblemDetail problem =
-                ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        problem.setTitle("Movie not found");
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(problem);
-    }
+  @ExceptionHandler(MovieNotFoundException.class)
+  ResponseEntity<ProblemDetail> handleNotFound(MovieNotFoundException ex) {
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    problem.setTitle("Movie not found");
+    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(problem);
+  }
 }

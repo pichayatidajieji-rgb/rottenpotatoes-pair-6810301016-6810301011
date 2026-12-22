@@ -24,7 +24,7 @@ public final class MovieCatalog {
    * Keeps an immutable copy, so later changes to the caller's list do not leak in.
    *
    * @param movies the movies to show
-   * @throws NullPointerException if movies is null or contains null
+   * @throws NullPointerException     if movies is null or contains null
    * @throws IllegalArgumentException if two movies share a title, ignoring case
    */
   public MovieCatalog(List<Movie> movies) {
@@ -56,12 +56,16 @@ public final class MovieCatalog {
         .sorted().toList();
   }
 
-  /** Returns all movie titles sorted by natural movie order. */
+  /**
+   * Returns all movie titles sorted by natural movie order.
+   */
   public List<String> titlesSorted() {
     return movies.stream().sorted().map(Movie::title).toList();
   }
 
-  /** Returns the most recently released movies up to the given limit. */
+  /**
+   * Returns the most recently released movies up to the given limit.
+   */
   public List<Movie> newestFirst(int limit) {
     return movies.stream()
         .sorted(Comparator.comparing(Movie::releaseDate).reversed())
@@ -97,7 +101,9 @@ public final class MovieCatalog {
         .toList();
   }
 
-  /** Finds the first movie matching the given title case-insensitively. */
+  /**
+   * Finds the first movie matching the given title case-insensitively.
+   */
   public Optional<Movie> findByTitle(String title) {
     return movies.stream()
         .filter(movie -> movie.title().equalsIgnoreCase(title))

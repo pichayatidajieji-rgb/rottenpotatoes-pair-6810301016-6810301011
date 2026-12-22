@@ -12,19 +12,19 @@ import th.ac.cdti.rottenpotatoes.service.MovieService;
 @RequestMapping("/api/movies")
 class MoviesApiController {
 
-    private final MovieService movies;
+  private final MovieService movies;
 
-    MoviesApiController(MovieService movies) {
-        this.movies = movies;
-    }
+  MoviesApiController(MovieService movies) {
+    this.movies = movies;
+  }
 
-    @GetMapping
-    List<StoredMovie> index() {
-        return movies.all();
-    }
+  @GetMapping
+  List<StoredMovie> index() {
+    return movies.all();
+  }
 
-    @GetMapping("/{id}")
-    StoredMovie show(@PathVariable long id) {
-        return movies.get(id);
-    }
+  @GetMapping("/{id}")
+  StoredMovie show(@PathVariable long id) {
+    return movies.get(id);
+  }
 }

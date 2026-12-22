@@ -14,10 +14,13 @@ import java.util.Objects;
  */
 public final class ReleasePolicy {
 
-  /** First day on which a rating is required. */
+  /**
+   * First day on which a rating is required.
+   */
   public static final LocalDate MPAA_START = LocalDate.of(1968, 11, 1);
 
-  private ReleasePolicy() {}
+  private ReleasePolicy() {
+  }
 
   /**
    * Tells whether a movie released on this date must carry a rating.
@@ -35,7 +38,7 @@ public final class ReleasePolicy {
    * Tells whether a movie with this release date and rating satisfies the policy.
    *
    * @param releaseDate the release date of the movie
-   * @param rating the rating, or null when the movie has none
+   * @param rating      the rating, or null when the movie has none
    * @return true if and only if {@code rating} is present or no rating is required on
    *     {@code releaseDate}
    * @throws NullPointerException if {@code releaseDate} is null
