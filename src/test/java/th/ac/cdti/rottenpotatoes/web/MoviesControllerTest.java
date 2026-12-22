@@ -2,9 +2,12 @@ package th.ac.cdti.rottenpotatoes.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 import java.util.List;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -29,7 +33,7 @@ import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
+/** Slice test for movie controllers with a mocked MovieService. */
 @WebMvcTest({MoviesController.class, MoviesApiController.class})
 class MoviesControllerTest {
 
@@ -116,5 +120,57 @@ class MoviesControllerTest {
     mvc.perform(get("/api/movies/999").accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNotFound())
             .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
+  }
+
+  @Test
+  void editFormIsFilledWithTheStoredMovie() throws Exception {
+    given(movies.get(1L)).willReturn(ALADDIN);
+
+    mvc.perform(get("/movies/1/edit"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("movies/edit"))
+            .andExpect(model().attribute("movieId", 1L))
+            .andExpect(model().attribute("movieForm", Matchers.allOf(
+                    Matchers.hasProperty("title", Matchers.is("Aladdin")),
+                    Matchers.hasProperty("rating", Matchers.is(Rating.G)),
+                    Matchers.hasProperty("releaseYear", Matchers.is(1992)))));
+  }
+
+  @Test
+  void validUpdateRedirectsToTheDetailPage() throws Exception {
+    mvc.perform(post("/movies/1")
+                    .param("title", "Aladdin")
+                    .param("rating", "G")
+                    .param("releaseYear", "1992"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/movies/1"))
+            .andExpect(flash().attribute("notice", "Movie 'Aladdin (1992)' was updated."));
+
+    then(movies).should().update(eq(1L), any());
+  }
+
+  @Test
+  void invalidUpdateStaysOnTheEditPage() throws Exception {
+    given(movies.get(1L)).willReturn(ALADDIN);
+
+    mvc.perform(post("/movies/1")
+                    .param("title", " ")
+                    .param("rating", "G")
+                    .param("releaseYear", "1992"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("movies/edit"))
+            .andExpect(model().attributeHasFieldErrors("movieForm", "title"));
+
+    then(movies).should(never()).update(anyLong(), any());
+  }
+
+  @Test
+  void deleteRedirectsToTheListWithNotice() throws Exception {
+    mvc.perform(delete("/movies/2"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/movies"))
+            .andExpect(flash().attribute("notice", "Movie 2 was deleted."));
+
+    then(movies).should().delete(2L);
   }
 }
