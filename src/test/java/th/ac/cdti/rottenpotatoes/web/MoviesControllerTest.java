@@ -7,7 +7,9 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,11 +20,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
+import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
 /** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
@@ -30,7 +34,7 @@ import th.ac.cdti.rottenpotatoes.service.MovieService;
 class MoviesControllerTest {
 
   private static final StoredMovie ALADDIN =
-      new StoredMovie(1L, new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)));
+          new StoredMovie(1L, new Movie("Aladdin", Rating.G, "", LocalDate.of(1992, 11, 25)));
 
   @Autowired
   private MockMvc mvc;
@@ -43,42 +47,38 @@ class MoviesControllerTest {
     given(movies.all()).willReturn(List.of(ALADDIN));
 
     mvc.perform(get("/movies"))
-        .andExpect(status().isOk())
-        .andExpect(view().name("movies/index"))
-        .andExpect(model().attribute("movies", List.of(ALADDIN)))
-        .andExpect(result ->
-            assertThat(result.getResponse().getContentAsString()).contains("Aladdin"));
+            .andExpect(status().isOk())
+            .andExpect(view().name("movies/index"))
+            .andExpect(model().attribute("movies", List.of(ALADDIN)))
+            .andExpect(result ->
+                    assertThat(result.getResponse().getContentAsString()).contains("Aladdin"));
   }
 
   @Test
   void invalidFormComesBackWithErrorsAndNothingIsSaved() throws Exception {
     mvc.perform(post("/movies")
-            .param("title", " ")
-            .param("rating", "")
-            .param("releaseYear", "1920"))
-        .andExpect(status().isOk())
-        .andExpect(view().name("movies/new"))
-        // TODO 4.1 model ของ movieForm มี field error ที่ title, rating และ releaseYear
+                    .param("title", " ")
+                    .param("rating", "")
+                    .param("releaseYear", "1920"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("movies/new"))
             .andExpect(model().attributeHasFieldErrors("movieForm", "title", "rating", "releaseYear"));
 
-    // TODO 4.2 ตรวจว่าไม่มีการบันทึก: add ของ service ไม่ถูกเรียกเลย
     then(movies).should(never()).add(any());
   }
 
   @Test
   void validFormIsSavedAndRedirectsToTheList() throws Exception {
     given(movies.add(any())).willReturn(
-        new StoredMovie(4L, new Movie("Alien", Rating.R, "", LocalDate.of(1979, 1, 1))));
+            new StoredMovie(4L, new Movie("Alien", Rating.R, "", LocalDate.of(1979, 1, 1))));
 
     mvc.perform(post("/movies")
-            .param("title", "Alien")
-            .param("rating", "R")
-            .param("releaseYear", "1979"))
-        .andExpect(status().is3xxRedirection())
-        // TODO 4.3 redirect ไปที่ /movies
-        .andExpect(redirectedUrl("/movies"))
-        // TODO 4.4 flash attribute ชื่อ notice มีข้อความ Movie 'Alien' was added.
-        .andExpect(flash().attribute("notice", "Movie 'Alien' was added."));
+                    .param("title", "Alien")
+                    .param("rating", "R")
+                    .param("releaseYear", "1979"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/movies"))
+            .andExpect(flash().attribute("notice", "Movie 'Alien' was added."));
   }
 
   @Test
@@ -97,5 +97,24 @@ class MoviesControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("movies/new"))
             .andExpect(model().attribute("ratings", Rating.values()));
+  }
+
+  @Test
+  void apiListReturnsMoviesAsJson() throws Exception {
+    given(movies.all()).willReturn(List.of(ALADDIN));
+
+    mvc.perform(get("/api/movies").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$[0].title").value("Aladdin"));
+  }
+
+  @Test
+  void apiShowMissingMovieReturnsProblemDetails404() throws Exception {
+    given(movies.get(999L)).willThrow(new MovieNotFoundException(999L));
+
+    mvc.perform(get("/api/movies/999").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isNotFound())
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
   }
 }
