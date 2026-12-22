@@ -30,7 +30,7 @@ import th.ac.cdti.rottenpotatoes.service.MovieNotFoundException;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
 /** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
-@WebMvcTest(MoviesController.class)
+@WebMvcTest({MoviesController.class, MoviesApiController.class})
 class MoviesControllerTest {
 
   private static final StoredMovie ALADDIN =
@@ -106,7 +106,7 @@ class MoviesControllerTest {
     mvc.perform(get("/api/movies").accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$[0].title").value("Aladdin"));
+            .andExpect(jsonPath("$[0].movie.title").value("Aladdin"));
   }
 
   @Test
